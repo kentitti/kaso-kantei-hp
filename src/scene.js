@@ -372,9 +372,13 @@ export default async function init() {
   let tier = TIERS[tierName];
   const tierLocked = /[?&]gl=/.test(location.search);
 
+  // 先に自前で確かめる(three.js に任せると、使えない端末でコンソールにエラーが並ぶ)
+  const attrs = { antialias: true, alpha: false, powerPreference: 'high-performance' };
+  const context = canvas.getContext('webgl2', attrs);
+  if (!context) return false;
   let renderer;
   try {
-    renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+    renderer = new WebGLRenderer({ canvas, context, ...attrs });
   } catch (e) {
     return false;
   }
@@ -383,15 +387,15 @@ export default async function init() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tier.dpr));
 
   // 図柄に使う書体を待つ(待ちすぎない)
-  try {
-    await Promise.race([
-      Promise.all([
-        document.fonts.load(`800 32px ${FONT}`, '北東南西'),
-        document.fonts.load(`700 32px ${FONT}`, '北東南西鬼門裏'),
-      ]),
-      new Promise((r) => setTimeout(r, 1800)),
-    ]);
-  } catch (e) { /* 代替書体で描く */ }
+  let fontsReady = false;
+  const fontsLoaded = Promise.all([
+    document.fonts.load(`800 32px ${FONT}`, '北東南西'),
+    document.fonts.load(`700 32px ${FONT}`, '北東南西鬼門裏'),
+  ]).then(() => { fontsReady = true; }, () => { /* 代替書体で描く */ });
+  const fontsInTime = await Promise.race([
+    fontsLoaded.then(() => true),
+    new Promise((r) => setTimeout(() => r(false), 1800)),
+  ]);
 
   /* ───────── シーン ───────── */
   const scene = new Scene();
@@ -525,6 +529,16 @@ export default async function init() {
   labelSW.position.set(-2.34, -0.085, 2.34);
   world.add(labelNE, labelSW);
 
+  // 書体が間に合わなかったときは、届いてから文字の図柄だけ描き直す
+  if (!fontsInTime) {
+    fontsLoaded.then(() => {
+      if (!fontsReady || lost) return;
+      [[goldArt, drawGoldInlay(tier.art)], [ivoryArt, drawIvoryInlay(tier.art)], [labelNE, drawLabel('鬼門')], [labelSW, drawLabel('裏鬼門')]]
+        .forEach(([mesh, image]) => { const t = mesh.material.alphaMap; t.image = image; t.needsUpdate = true; });
+      wake();
+    });
+  }
+
   /* 地(青海波) */
   const groundMat = new ShaderMaterial({
     vertexShader: GROUND_VERT,
@@ -565,12 +579,18 @@ export default async function init() {
   world.add(particles);
 
   /* ───────── 舞台と台本 ───────── */
+  // 舞台そのものではなく、舞台を含む「窓」の章を見張る。舞台が画面の外へ出ても、
+  // 章が見えているあいだは3Dの地が見えているので、描き続ける必要がある。
+  const scenes = stages.map((el) => ({ stage: el, section: el.closest('.win') || el }));
   const visible = new Set();
   const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => { if (e.isIntersecting) visible.add(e.target); else visible.delete(e.target); });
+    entries.forEach((e) => {
+      const sc = scenes.find((x) => x.section === e.target);
+      if (e.isIntersecting) visible.add(sc); else visible.delete(sc);
+    });
     wake();
   }, { rootMargin: '12% 0px 12% 0px' });
-  stages.forEach((el) => io.observe(el));
+  scenes.forEach((sc) => io.observe(sc.section));
 
   // 舞台ごとの状態。u は舞台の中心が画面中央にあるとき0、上へ抜けると正。
   const SCRIPT = {
@@ -581,8 +601,9 @@ export default async function init() {
     nayami(u) {
       return { phi: 63 - u * 5, theta: 26 - u * 52, zoom: narrow ? 0.96 : 1.16, order: 0.04, kimon: 0, wobble: 1, lamp: 0.3, calm: 0 };
     },
-    contact(u) {
-      const settle = smooth(-0.55, -0.02, u);
+    contact(u, tail) {
+      // ページの終わりでは必ず整う(背の高い画面では舞台が画面中央まで来ない)
+      const settle = Math.max(smooth(-0.55, -0.02, u), smooth(0, 1, tail));
       return { phi: 53 - settle * 4, theta: 22 - settle * 16 - u * 14, zoom: 1.0, order: settle, kimon: smooth(0.5, 1, settle), wobble: 1 - settle, lamp: lerp(0.3, 1, settle), calm: settle };
     },
   };
@@ -595,32 +616,37 @@ export default async function init() {
   let introAt = -1;       // 開幕の開始時刻(秒)。hero が最初に舞台になったときに始まる
   let introDone = false;
 
-  window.addEventListener('pointermove', (e) => {
+  const onPointer = (e) => {
     if (e.pointerType === 'touch') return;
     pointer.tx = (e.clientX / window.innerWidth) * 2 - 1;
     pointer.ty = (e.clientY / window.innerHeight) * 2 - 1;
     wake();
-  }, { passive: true });
+  };
+  window.addEventListener('pointermove', onPointer, { passive: true });
 
   function pickStage(H) {
     let best = null;
     let bestArea = 0;
-    visible.forEach((el) => {
-      const r = el.getBoundingClientRect();
+    visible.forEach((sc) => {
+      const r = sc.section.getBoundingClientRect();
       const h = Math.min(r.bottom, H * 1.12) - Math.max(r.top, -H * 0.12);
-      if (h > bestArea) { bestArea = h; best = { el, r }; }
+      if (h > bestArea) { bestArea = h; best = sc; }
     });
-    return best;
+    return best && { el: best.stage, r: best.stage.getBoundingClientRect() };
   }
 
   let W = 0;
   let H = 0;
+  let PR = 0;
   function resize() {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
-    if (!w || !h || (w === W && h === H)) return;
+    const pr = Math.min(window.devicePixelRatio || 1, tier.dpr);   // 拡大や画面の移動、品質の変更でも変わる
+    if (!w || !h || (w === W && h === H && pr === PR)) return;
     W = w;
     H = h;
+    PR = pr;
+    renderer.setPixelRatio(pr);
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
     narrow = W < 700;
@@ -636,8 +662,39 @@ export default async function init() {
   let time = 0;
   let frames = 0;
   let slow = 0;
+  let crawl = 0;
   let running = false;
   let lost = false;
+
+  function setTier(name) {
+    tierName = name;
+    tier = TIERS[name];
+    pGeo.setDrawRange(0, tier.particles);   // 画素密度は resize() が拾う
+    slow = 0;
+    crawl = 0;
+  }
+
+  // 3Dをやめて静止画の構図に戻す(描画コンテキストの消失、または重すぎる端末)
+  function teardown() {
+    if (lost) return;
+    lost = true;
+    running = false;
+    if (raf) cancelAnimationFrame(raf);
+    io.disconnect();
+    document.removeEventListener('visibilitychange', wake);
+    window.removeEventListener('scroll', wake);
+    window.removeEventListener('resize', wake);
+    window.removeEventListener('pointermove', onPointer);
+    root.classList.add('gl-off');                // 静止画の入場アニメーションはやり直さない
+    root.classList.remove('gl-on', 'gl-try');    // 静止画と入れ替える(CSSで交差フェード)
+    setTimeout(() => {
+      canvas.remove();
+      try {
+        renderer.dispose();
+        if (!context.isContextLost()) renderer.forceContextLoss();   // GPUのメモリを返す
+      } catch (e) { /* すでに失われている */ }
+    }, 1200);
+  }
 
   function wake() {
     if (running || lost || document.hidden) return;
@@ -652,7 +709,8 @@ export default async function init() {
     const stage = pickStage(window.innerHeight);
     if (!stage) { running = false; return; }   // 舞台が画面にないあいだは描かない
 
-    const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+    const raw = last ? (now - last) / 1000 : 1 / 60;
+    const dt = Math.min(0.05, raw);
     last = now;
     time += dt;
     resize();
@@ -662,7 +720,9 @@ export default async function init() {
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
     const u = (H / 2 - cy) / H;
-    const target = SCRIPT[name](u);
+    const de = document.documentElement;
+    const tail = clamp01(1 - (de.scrollHeight - window.scrollY - window.innerHeight) / (H * 0.3));
+    const target = SCRIPT[name](u, tail);
 
     const changed = active !== name;
     active = name;
@@ -757,17 +817,17 @@ export default async function init() {
     if (frames === 0) root.classList.add('gl-on');   // 1枚目が描けてから静止画と入れ替える
     frames++;
 
-    // 実測で重ければ品質を1段落とす
-    if (!tierLocked && frames > 40 && frames < 400) {
-      if (dt > 1 / 34) slow++;
-      if (slow > 70 && tierName !== 'low') {
-        tierName = tierName === 'high' ? 'mid' : 'low';
-        tier = TIERS[tierName];
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tier.dpr));
-        pGeo.setDrawRange(0, tier.particles);
-        W = H = 0;
-        slow = 0;
-        frames = 41;
+    // 実測で重ければ品質を1段落とす。最低品質でも紙芝居(毎秒15コマ未満)のままなら、
+    // 3Dをやめて静止画に戻す。
+    if (!tierLocked && frames > 10) {
+      if (frames > 40 && frames < 400 && tierName !== 'low') {
+        if (raw > 1 / 26) slow++;
+        if (slow > 70) { setTier(tierName === 'high' ? 'mid' : 'low'); frames = 41; }
+      }
+      crawl = raw > 0.066 ? crawl + 1 : Math.max(0, crawl - 2);
+      if (crawl > 24) {
+        if (tierName === 'low') { teardown(); return; }
+        setTier('low');
       }
     }
 
@@ -781,10 +841,7 @@ export default async function init() {
 
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
-    lost = true;
-    if (raf) cancelAnimationFrame(raf);
-    root.classList.remove('gl-on', 'gl-try');   // 静止画の構図に戻す
-    canvas.remove();
+    teardown();
   });
 
   document.body.prepend(canvas);
