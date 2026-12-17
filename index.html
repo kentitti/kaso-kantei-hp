@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>優月の家相鑑定</title>
+<meta name="description" content="優月の家相鑑定。家相・方位鑑定、風水に基づいた土地の鑑定、日取りの鑑定から改善アドバイスまで、住まい全体を総合的に鑑定します。新築・建売住宅・中古住宅・リフォーム・現在お住まいのご自宅まで、幅広くご相談いただけます。">
+<meta name="theme-color" content="#470b1d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23470b1d'/%3E%3Cg fill='%23cda85f'%3E%3Cpath d='M16 4c3.4 4.4 3.4 8.4 0 11.8C12.600 12.400 12.600 8.400 16 4z'/%3E%3Cpath d='M16 4c3.4 4.4 3.4 8.4 0 11.8C12.600 12.400 12.600 8.400 16 4z' transform='rotate(90 16 16)'/%3E%3Cpath d='M16 4c3.4 4.4 3.4 8.4 0 11.8C12.600 12.400 12.600 8.400 16 4z' transform='rotate(180 16 16)'/%3E%3Cpath d='M16 4c3.4 4.4 3.4 8.4 0 11.8C12.600 12.400 12.600 8.400 16 4z' transform='rotate(270 16 16)'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* レイアウトの考え方: 臙脂の地に金の方位盤を一点だけ据え(ヒーロー)、
+     以降は生成りの紙面に明朝の縦組み・横組みで静かに読ませる。 */
+  --enji: #7c1734;        /* 臙脂 */
+  --enji-deep: #470b1d;   /* 深い臙脂(地) */
+  --kinari: #f8f2e6;      /* 生成り(紙) */
+  --washi: #efe5d0;       /* 和紙(面の切り替え) */
+  --kin: #cda85f;         /* 金(暗い地の上) */
+  --kin-ink: #75581f;     /* 金(明るい地の上の文字・罫) */
+  --sumi: #2b2230;        /* 紫みの墨 */
+  --sumi-soft: #5a505f;
+
+  --kin-line: rgba(205, 168, 95, .38);   /* 暗い地の罫 */
+  --ink-line: rgba(117, 88, 31, .42);    /* 明るい地の罫 */
+
+  --font-display: "Shippori Mincho B1", "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", serif;
+  --font-body: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", serif;
+  --font-ui: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", YuGothic, "Noto Sans JP", sans-serif;
+
+  --fs-xs: .8125rem;
+  --fs-s: .9375rem;
+  --fs-m: 1.0625rem;
+  --fs-l: clamp(1.1875rem, 1.05rem + .6vw, 1.4375rem);
+  --fs-xl: clamp(1.625rem, 1.15rem + 2.1vw, 2.625rem);
+  --fs-hero: clamp(3.25rem, 1.3rem + 8.6vw, 6.75rem);
+
+  --sp-1: .5rem;
+  --sp-2: 1rem;
+  --sp-3: 1.5rem;
+  --sp-4: 2.5rem;
+  --sp-5: 4rem;
+  --sp-6: clamp(4.5rem, 2.8rem + 7vw, 9rem);
+  --gutter: clamp(1.25rem, .4rem + 3.6vw, 3rem);
+  --measure: 34em;
+
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --dur-ui: 220ms;
+  --focus: var(--enji);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 5rem;
+  color-scheme: light;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  background: var(--kinari);
+  color: var(--sumi);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: var(--fs-m);
+  line-height: 2;
+  line-break: strict;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+a { color: inherit; }
+svg { display: block; }
+.ib { display: inline-block; }
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.wrap {
+  width: min(100% - 2 * var(--gutter), 72rem);
+  margin-inline: auto;
+}
+
+.on-dark { --focus: var(--kinari); color: var(--kinari); }
+
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  left: var(--sp-2);
+  top: -4rem;
+  z-index: 20;
+  padding: .4em 1em;
+  background: var(--kinari);
+  color: var(--enji-deep);
+  font-family: var(--font-ui);
+  font-size: var(--fs-s);
+}
+.skip:focus { top: var(--sp-1); }
+
+/* ───────── 共通の部品 ───────── */
+
+.mark { width: 1.15em; height: 1.15em; fill: currentColor; flex: none; }
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: .75em;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: var(--fs-xs);
+  letter-spacing: .3em;
+  line-height: 1.6;
+  color: var(--kin-ink);
+}
+.on-dark .eyebrow { color: var(--kin); }
+
+.sec-head { display: grid; gap: var(--sp-2); }
+
+.sec-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-xl);
+  line-height: 1.55;
+  letter-spacing: .06em;
+  font-feature-settings: "palt";
+  text-wrap: balance;
+  word-break: auto-phrase;
+}
+
+.prose { display: grid; gap: var(--sp-3); max-width: var(--measure); }
+
+.sec { padding-block: var(--sp-6); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .9em;
+  min-height: 3.375rem;
+  padding: .6em 1.9em;
+  border: 1px solid var(--kin);
+  border-radius: 2px;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: var(--fs-s);
+  letter-spacing: .12em;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: background-color var(--dur-ui) var(--ease), border-color var(--dur-ui) var(--ease), color var(--dur-ui) var(--ease);
+}
+.btn::after {
+  content: "";
+  width: 1.5em;
+  height: 1px;
+  background: currentColor;
+  transition: transform var(--dur-ui) var(--ease);
+}
+.btn:hover::after { transform: translateX(.35em); }
+
+.btn-solid { background: var(--kin); color: var(--enji-deep); }
+.btn-solid:hover { background: var(--kinari); border-color: var(--kinari); }
+
+.btn-ghost { color: var(--kin); }
+.btn-ghost:hover { background: var(--kin); color: var(--enji-deep); }
+
+.btn-small {
+  min-height: 2.75rem;
+  padding: .35em 1.15em;
+  font-size: var(--fs-xs);
+  letter-spacing: .1em;
+}
+.btn-small { white-space: nowrap; }
+.btn-small::after { display: none; }
+
+/* ───────── ヘッダー ───────── */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--enji-deep);
+  border-bottom: 1px solid var(--kin-line);
+}
+.header-in {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 4rem;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .6em;
+  min-height: 2.75rem;
+  margin-right: auto;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.0625rem;
+  letter-spacing: .12em;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.brand .mark { color: var(--kin); }
+
+.nav {
+  display: none;
+  gap: var(--sp-3);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  letter-spacing: .14em;
+}
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: none;
+  background: linear-gradient(var(--kin), var(--kin)) left calc(100% - .55em) / 0 1px no-repeat;
+  transition: background-size var(--dur-ui) var(--ease);
+}
+.nav a:hover { background-size: 100% 1px; }
+@media (min-width: 58rem) {
+  .nav { display: flex; }
+}
+@media (max-width: 24rem) {
+  .header-in { gap: var(--sp-2); }
+  .brand { font-size: .9375rem; letter-spacing: .08em; gap: .45em; }
+  .site-header .btn-small { padding-inline: .85em; }
+}
+
+/* ───────── ヒーロー ───────── */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(60rem 40rem at 74% 42%, rgba(124, 23, 52, .9), transparent 70%),
+    var(--enji-deep);
+}
+.seigaiha {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image: linear-gradient(to top, #000, transparent 62%);
+  mask-image: linear-gradient(to top, #000, transparent 62%);
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-areas: "head" "art" "body";
+  gap: var(--sp-4);
+  padding-block: clamp(2.75rem, 1.4rem + 5.5vw, 5.5rem) clamp(4rem, 2.5rem + 6vw, 7rem);
+}
+.hero-head { grid-area: head; display: grid; gap: var(--sp-3); }
+.hero-art { grid-area: art; }
+.hero-body { grid-area: body; display: grid; gap: var(--sp-4); }
+
+.hero-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-hero);
+  line-height: 1.16;
+  letter-spacing: .04em;
+}
+.hero-title .ib { display: block; white-space: nowrap; }
+.hero-title .no { font-size: .62em; color: var(--kin); margin-left: .08em; }
+
+.hero-tag {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1rem, .9rem + .7vw, 1.4375rem);
+  letter-spacing: .22em;
+  line-height: 1.6;
+  white-space: nowrap;
+  color: var(--kin);
+}
+.hero-tag::before, .hero-tag::after {
+  content: "";
+  flex: 0 1 2.2em;
+  min-width: .8em;
+  height: 1px;
+  background: currentColor;
+  opacity: .75;
+}
+
+.hero-lead { max-width: 27em; word-break: auto-phrase; }
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+}
+
+.link-down {
+  display: inline-flex;
+  align-items: center;
+  gap: .9em;
+  min-height: 2.75rem;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: var(--fs-s);
+  letter-spacing: .12em;
+  text-decoration: none;
+  border-bottom: 1px solid var(--kin-line);
+}
+.link-down::after {
+  content: "";
+  width: .5em;
+  height: .5em;
+  margin-top: -.3em;
+  border-right: 1px solid var(--kin);
+  border-bottom: 1px solid var(--kin);
+  transform: rotate(45deg);
+  transition: transform var(--dur-ui) var(--ease);
+}
+.link-down:hover::after { transform: translateY(.25em) rotate(45deg); }
+
+@media (min-width: 60rem) {
+  .hero-grid {
+    grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+    grid-template-areas: "head art" "body art";
+    column-gap: var(--sp-5);
+    align-items: center;
+  }
+  .hero-title { font-size: clamp(4rem, 7.4vw, 6.75rem); }
+  .hero-head { align-self: end; }
+  .hero-body { align-self: start; }
+}
+
+/* 方位盤(このページ唯一の見せ場) */
+.houiban {
+  width: min(112%, 34rem);
+  height: auto;
+  margin-inline: auto;
+  overflow: visible;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+@media (max-width: 59.99rem) {
+  .hero-art { margin-inline: calc(var(--gutter) * -.5); }
+  .houiban { width: min(100%, 30rem); }
+  .ring .dir-main { font-size: 30px; }
+  .ring .dir-sub { font-size: 20px; }
+  .kimon text { font-size: 23px; }
+}
+@media (min-width: 60rem) {
+  .houiban { width: 100%; max-width: 40rem; }
+}
+
+.plan { fill: none; stroke: var(--kinari); stroke-linecap: square; }
+.plan-wall { stroke-width: 3.4; }
+.plan-inner { stroke-width: 1.9; opacity: .92; }
+.plan-detail { stroke-width: 1; opacity: .58; stroke-linecap: butt; }
+
+.ring { transform-origin: 300px 300px; }
+.ring circle { fill: none; stroke: var(--kin); }
+.ring text { fill: var(--kin); text-anchor: middle; dominant-baseline: central; }
+.ring .dir-main { font-size: 25px; font-weight: 800; fill: var(--kinari); }
+.ring .dir-sub { font-size: 16px; }
+.ring .north { fill: var(--kin); stroke: none; }
+
+.kimon-line { stroke: var(--kinari); stroke-width: 2.2; stroke-dasharray: 1; }
+.kimon-stub { stroke: var(--kinari); stroke-width: 2.2; }
+.kimon-end { fill: var(--kinari); }
+.kimon text {
+  fill: var(--kinari);
+  font-size: 19px;
+  letter-spacing: .12em;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.center-dot { fill: var(--kinari); }
+.center-ring { fill: none; stroke: var(--kinari); stroke-width: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ring { animation: settle 1900ms linear both; }
+  .kimon-line { animation: draw 800ms var(--ease) 1500ms both; }
+  .kimon text, .kimon-end, .kimon-stub { animation: appear 600ms var(--ease) 2000ms both; }
+}
+@keyframes settle {
+  0%   { transform: rotate(-58deg); animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
+  46%  { transform: rotate(9deg);   animation-timing-function: cubic-bezier(.4, 0, .4, 1); }
+  70%  { transform: rotate(-3.5deg); animation-timing-function: cubic-bezier(.4, 0, .4, 1); }
+  87%  { transform: rotate(1.2deg); animation-timing-function: cubic-bezier(.4, 0, .4, 1); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+
+/* ───────── 想い ───────── */
+
+.omoi-grid { display: grid; gap: var(--sp-4); }
+.tate {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 1.05rem + 1.7vw, 2.25rem);
+  line-height: 1.75;
+  letter-spacing: .06em;
+  color: var(--enji);
+  font-feature-settings: "palt";
+}
+@media (min-width: 52rem) {
+  .omoi-grid {
+    grid-template-columns: minmax(0, 32em) auto;
+    justify-content: center;
+    column-gap: clamp(3rem, 1rem + 7vw, 7.5rem);
+    align-items: end;
+  }
+  .tate {
+    order: 2;
+    writing-mode: vertical-rl;
+    line-height: 2;
+    letter-spacing: .16em;
+    font-feature-settings: normal;
+    padding-right: var(--sp-3);
+    border-right: 1px solid var(--ink-line);
+  }
+  .omoi .prose { padding-bottom: .5rem; }
+}
+
+/* ───────── 鑑定内容 ───────── */
+
+.kantei { background: var(--washi); }
+.kantei .sec-head { margin-bottom: var(--sp-5); }
+.kantei-lead { max-width: var(--measure); color: var(--sumi-soft); }
+
+.kantei-grid { display: grid; gap: var(--sp-5) var(--sp-4); }
+@media (min-width: 56rem) {
+  .kantei-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.kgroup-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--kin-ink);
+}
+.seal {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 3px;
+  background: var(--enji);
+  color: var(--kinari);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.kgroup h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-l);
+  letter-spacing: .1em;
+  line-height: 1.5;
+}
+.kgroup li {
+  position: relative;
+  padding: 1.05em 0 1.05em 1.5em;
+  border-bottom: 1px dotted var(--ink-line);
+  line-height: 1.7;
+}
+.kgroup li::before {
+  content: "";
+  position: absolute;
+  left: .15em;
+  top: 1.62em;
+  width: .5em;
+  height: .5em;
+  background: var(--kin-ink);
+  transform: rotate(45deg);
+}
+.kgroup small {
+  display: block;
+  margin-top: .2em;
+  margin-left: -.5em;
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  letter-spacing: .04em;
+  color: var(--sumi-soft);
+}
+
+/* ───────── お悩み ───────── */
+
+.onayami { background: var(--enji); }
+.onayami-grid { display: grid; gap: var(--sp-4); }
+@media (min-width: 56rem) {
+  .onayami-grid {
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    column-gap: var(--sp-5);
+    align-items: start;
+  }
+}
+.nayami-list { border-top: 1px solid var(--kin-line); }
+.nayami-list li {
+  position: relative;
+  padding: 1.05em 0 1.05em 2.5em;
+  border-bottom: 1px solid var(--kin-line);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-l);
+  letter-spacing: .06em;
+  line-height: 1.6;
+}
+.nayami-list li::before {
+  content: "";
+  position: absolute;
+  left: .1em;
+  top: 1.25em;
+  width: 1.15em;
+  height: 1.15em;
+  border: 1px solid var(--kin);
+  border-radius: 2px;
+}
+.nayami-list li::after {
+  content: "";
+  position: absolute;
+  left: .5em;
+  top: 1.2em;
+  width: .45em;
+  height: .85em;
+  border-right: 2px solid var(--kin);
+  border-bottom: 2px solid var(--kin);
+  transform: rotate(40deg);
+}
+.onayami-note { display: grid; gap: var(--sp-3); justify-items: start; margin-top: var(--sp-4); }
+
+/* ───────── 考え方 ───────── */
+
+.kangae-grid { display: grid; gap: var(--sp-3); }
+.kangae-main { display: grid; gap: var(--sp-4); }
+.tate-accent {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.5rem, 1.1rem + 1.8vw, 1.875rem);
+  letter-spacing: .16em;
+  line-height: 1.4;
+  color: var(--enji);
+}
+@media (min-width: 56rem) {
+  .kangae-grid {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--sp-5);
+    align-items: start;
+  }
+  .tate-accent {
+    writing-mode: vertical-rl;
+    font-size: clamp(2.5rem, 1rem + 3.4vw, 3.875rem);
+    letter-spacing: .24em;
+    line-height: 1;
+    white-space: nowrap;
+    padding-right: var(--sp-4);
+    border-right: 1px solid var(--ink-line);
+  }
+}
+
+/* ───────── ご相談いただける住まい ───────── */
+
+.sumai { padding-bottom: var(--sp-6); }
+.sumai-in {
+  display: grid;
+  gap: var(--sp-3);
+  padding-block: var(--sp-4);
+  border-top: 1px solid var(--kin-ink);
+  border-bottom: 1px solid var(--kin-ink);
+}
+.sumai-list { display: flex; flex-wrap: wrap; gap: .75rem; }
+.sumai-list li {
+  padding: .35em 1.15em;
+  border: 1px solid var(--ink-line);
+  border-radius: 2px;
+  background: var(--washi);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-l);
+  letter-spacing: .1em;
+  line-height: 1.7;
+}
+
+/* ───────── 優月について ───────── */
+
+.about { background: var(--washi); }
+.about-panel {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-3);
+  max-width: 50rem;
+  margin-inline: auto;
+  padding: clamp(2.75rem, 1.5rem + 5vw, 5rem) clamp(1.5rem, .5rem + 4vw, 4rem);
+  border: 1px solid var(--kin-ink);
+  outline: 1px solid var(--ink-line);
+  outline-offset: -9px;
+  background: var(--kinari);
+  text-align: center;
+}
+.about-panel .mark { width: 2.5rem; height: 2.5rem; color: var(--kin-ink); }
+.about-lead {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.0625rem, .9rem + .9vw, 1.4375rem);
+  line-height: 2.15;
+  letter-spacing: .08em;
+  text-wrap: balance;
+}
+.about-lead em { font-style: normal; color: var(--enji); }
+
+/* ───────── お問い合わせ ───────── */
+
+.contact {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--enji-deep);
+  padding-block: var(--sp-6);
+}
+.contact-grid { display: grid; gap: var(--sp-4); }
+.contact-copy { display: grid; gap: var(--sp-3); }
+.catch {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.75rem, 1.1rem + 2.9vw, 3.25rem);
+  line-height: 1.5;
+  letter-spacing: .08em;
+  color: var(--kin);
+  font-feature-settings: "palt";
+}
+.contact-text { max-width: 30em; }
+.contact-actions { display: grid; gap: var(--sp-2); align-content: start; }
+.contact-actions .btn { justify-content: space-between; }
+@media (min-width: 56rem) {
+  .contact-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
+    column-gap: var(--sp-5);
+    align-items: end;
+  }
+}
+.btn-pending {
+  border-style: dashed;
+  color: var(--kin);
+  cursor: default;
+}
+.btn-pending::after { display: none; }
+.btn-pending small {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: .06em;
+  opacity: .85;
+}
+
+/* ───────── フッター ───────── */
+
+.site-footer {
+  background: var(--enji-deep);
+  border-top: 1px solid var(--kin-line);
+  padding-block: var(--sp-4);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  letter-spacing: .1em;
+}
+.footer-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-4);
+}
+.footer-brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-m);
+  letter-spacing: .12em;
+}
+.footer-brand span {
+  margin-left: 1em;
+  font-size: var(--fs-xs);
+  letter-spacing: .22em;
+  color: var(--kin);
+}
+.copy { opacity: .8; }
+</style>
+</head>
+<body>
+
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="hanabishi" viewBox="0 0 24 24">
+      <path d="M12 1.5c2.6 3.4 2.6 6.5 0 9.2-2.6-2.7-2.6-5.8 0-9.2z"/>
+      <path d="M12 1.5c2.6 3.4 2.6 6.5 0 9.2-2.6-2.7-2.6-5.8 0-9.2z" transform="rotate(90 12 12)"/>
+      <path d="M12 1.5c2.6 3.4 2.6 6.5 0 9.2-2.6-2.7-2.6-5.8 0-9.2z" transform="rotate(180 12 12)"/>
+      <path d="M12 1.5c2.6 3.4 2.6 6.5 0 9.2-2.6-2.7-2.6-5.8 0-9.2z" transform="rotate(270 12 12)"/>
+      <circle cx="12" cy="12" r="1.2"/>
+    </symbol>
+    <g id="nami" fill="#470b1d" stroke="#cda85f" stroke-opacity=".2" stroke-width="1">
+      <circle r="32"/><circle r="24"/><circle r="16"/><circle r="8"/>
+    </g>
+    <pattern id="seigaiha" width="64" height="32" patternUnits="userSpaceOnUse">
+      <use href="#nami" x="32" y="0"/>
+      <use href="#nami" x="0" y="16"/>
+      <use href="#nami" x="64" y="16"/>
+      <use href="#nami" x="32" y="32"/>
+      <use href="#nami" x="0" y="48"/>
+      <use href="#nami" x="64" y="48"/>
+    </pattern>
+  </defs>
+</svg>
+
+<a class="skip" href="#main">本文へ移動</a>
+
+<header class="site-header on-dark">
+  <div class="wrap header-in">
+    <a class="brand" href="#top">
+      <svg class="mark" aria-hidden="true"><use href="#hanabishi"/></svg>
+      <span>優月の家相鑑定</span>
+    </a>
+    <nav class="nav" aria-label="ページ内メニュー">
+      <a href="#kantei">鑑定内容</a>
+      <a href="#onayami">お悩み</a>
+      <a href="#kangae">考え方</a>
+      <a href="#about">優月について</a>
+    </nav>
+    <a class="btn btn-ghost btn-small" href="#contact">お問い合わせ</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero on-dark" id="top" aria-labelledby="hero-h">
+    <svg class="seigaiha" aria-hidden="true" focusable="false"><rect width="100%" height="100%" fill="url(#seigaiha)"/></svg>
+    <div class="wrap hero-grid">
+
+      <div class="hero-head">
+        <h1 class="hero-title" id="hero-h"><span class="ib">優月<span class="no">の</span></span><span class="ib">家相鑑定</span></h1>
+        <p class="hero-tag">出雲に息づく家相</p>
+      </div>
+
+      <div class="hero-art">
+        <svg class="houiban" viewBox="0 0 600 600" role="img" aria-labelledby="hb-t hb-d">
+          <title id="hb-t">間取り図に重ねた方位盤</title>
+          <desc id="hb-d">間取り図に方位盤を重ね、北東の鬼門と南西の裏鬼門を結ぶ線を描いたイメージ図。</desc>
+
+          <g class="plan">
+            <path class="plan-wall" d="M160 185H380V225H440V415H160Z"/>
+            <g class="plan-inner">
+              <path d="M300 185V262M300 284V300"/>
+              <path d="M160 300H255M277 300H320M342 300H398M420 300H440"/>
+              <path d="M380 225V250M380 272V300"/>
+              <path d="M235 300V318M235 336V380M235 398V415"/>
+              <path d="M160 358H235"/>
+            </g>
+            <g class="plan-detail">
+              <path d="M207 185V300M253 185V300M160 242H207M253 242H300"/>
+              <path d="M300 284H278A22 22 0 0 1 300 262"/>
+              <path d="M255 300V322A22 22 0 0 0 277 300"/>
+              <path d="M342 300V322A22 22 0 0 1 320 300"/>
+              <path d="M398 300V322A22 22 0 0 0 420 300"/>
+              <path d="M380 272H402A22 22 0 0 0 380 250"/>
+              <path d="M235 336H253A18 18 0 0 0 235 318"/>
+              <path d="M235 398H253A18 18 0 0 0 235 380"/>
+              <path d="M280 410H400M280 420H400M155 212V272M165 212V272M196 180H264M196 190H264M435 328V392M445 328V392"/>
+              <path d="M356 388H430V404H356Z"/>
+              <circle cx="318" cy="368" r="14"/>
+            </g>
+          </g>
+
+          <g class="ring">
+            <circle cx="300" cy="300" r="272" stroke-width="1.4"/>
+            <circle cx="300" cy="300" r="263" stroke-width=".6"/>
+            <circle cx="300" cy="300" r="256" stroke-width="7" pathLength="360" stroke-dasharray=".4 4.6" stroke-dashoffset=".2" opacity=".75"/>
+            <circle cx="300" cy="300" r="252" stroke-width="15" pathLength="360" stroke-dasharray=".7 14.3" stroke-dashoffset=".35"/>
+            <circle cx="300" cy="300" r="204" stroke-width="1.1"/>
+            <path class="north" d="M300 6l8 15h-16z"/>
+            <text class="dir-main" x="300" y="75">北</text>
+            <text class="dir-main" x="525" y="300">東</text>
+            <text class="dir-main" x="300" y="525">南</text>
+            <text class="dir-main" x="75" y="300">西</text>
+            <text class="dir-sub" x="459" y="141">北東</text>
+            <text class="dir-sub" x="459" y="459">南東</text>
+            <text class="dir-sub" x="141" y="459">南西</text>
+            <text class="dir-sub" x="141" y="141">北西</text>
+          </g>
+
+          <g class="kimon">
+            <line class="kimon-line" x1="444.2" y1="155.8" x2="155.8" y2="444.2" pathLength="1"/>
+            <line class="kimon-stub" x1="474.7" y1="125.3" x2="492.3" y2="107.7"/>
+            <line class="kimon-stub" x1="125.3" y1="474.7" x2="107.7" y2="492.3"/>
+            <path class="kimon-end" d="M492.3 100.7l7 7-7 7-7-7z"/>
+            <path class="kimon-end" d="M107.7 485.3l7 7-7 7-7-7z"/>
+            <text x="519" y="80">鬼門</text>
+            <text x="84" y="520">裏鬼門</text>
+          </g>
+
+          <circle class="center-ring" cx="300" cy="300" r="10"/>
+          <circle class="center-dot" cx="300" cy="300" r="4"/>
+        </svg>
+      </div>
+
+      <div class="hero-body">
+        <p class="hero-lead">新築・建売住宅・中古住宅・リフォーム・現在お住まいのご自宅まで。家相、土地、日取りを含め、住まい全体を総合的に鑑定いたします。</p>
+        <div class="hero-actions">
+          <a class="btn btn-solid" href="#contact">ご予約・お問い合わせ</a>
+          <a class="link-down" href="#kantei">鑑定内容を見る</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="sec omoi" id="omoi" aria-labelledby="omoi-h">
+    <div class="wrap omoi-grid">
+      <h2 class="tate" id="omoi-h">家づくりは、<br>一生に何度も経験する<br>ものではありません。</h2>
+      <div class="prose">
+        <p>だからこそ、家相だけではなく、耐震性や安全性、建築費用、ご家族それぞれの暮らしなど、さまざまな視点から考えることが大切です。</p>
+        <p>優月の家相鑑定では、家相・方位から土地、日取り、課題がある場合の対処法まで、住まい全体を総合的に鑑定しております。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec kantei" id="kantei" aria-labelledby="kantei-h">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="eyebrow"><svg class="mark" aria-hidden="true"><use href="#hanabishi"/></svg>鑑定内容</p>
+        <h2 class="sec-title" id="kantei-h">優月の家相鑑定で<span class="ib">行うこと</span></h2>
+      </header>
+
+      <div class="kantei-grid">
+        <div class="kgroup">
+          <div class="kgroup-head">
+            <span class="seal" aria-hidden="true">鑑</span>
+            <h3>家相と土地の鑑定</h3>
+          </div>
+          <ul>
+            <li>家相方位鑑定</li>
+            <li>風水に基づいた土地の鑑定</li>
+            <li>家相・方角の鑑定</li>
+            <li>ご家族全員の生年月日からみた<span class="ib">家相鑑定</span><small>（鬼門・裏鬼門も含む）</small></li>
+          </ul>
+        </div>
+
+        <div class="kgroup">
+          <div class="kgroup-head">
+            <span class="seal" aria-hidden="true">日</span>
+            <h3>日取りの鑑定</h3>
+          </div>
+          <ul>
+            <li>新築時期・ご契約日・<span class="ib">地鎮祭の日取り</span></li>
+            <li>着工日・お引越し日</li>
+            <li>神棚新調祭の日取り<small>（神棚をお祀りされる場合）</small></li>
+          </ul>
+        </div>
+
+        <div class="kgroup">
+          <div class="kgroup-head">
+            <span class="seal" aria-hidden="true">整</span>
+            <h3>改善と対処</h3>
+          </div>
+          <ul>
+            <li>気の流れを整える改善アドバイス</li>
+            <li>家相や地相に課題がある場合の<span class="ib">入居前の対処法</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec onayami on-dark" id="onayami" aria-labelledby="onayami-h">
+    <div class="wrap onayami-grid">
+      <header class="sec-head">
+        <p class="eyebrow"><svg class="mark" aria-hidden="true"><use href="#hanabishi"/></svg>お悩み</p>
+        <h2 class="sec-title" id="onayami-h">こんなお悩みは<span class="ib">ありませんか？</span></h2>
+      </header>
+      <div>
+        <ul class="nayami-list">
+          <li>図面を一度見てほしい</li>
+          <li>今の家の家相が気になる</li>
+          <li>引越しやリフォームを<span class="ib">予定している</span></li>
+          <li>この土地で建てても<span class="ib">大丈夫だろうか</span></li>
+          <li>家相や方位について<span class="ib">詳しく相談したい</span></li>
+        </ul>
+        <div class="onayami-note">
+          <p>当てはまるものがあれば、<span class="ib">お気軽にご相談ください。</span></p>
+          <a class="btn btn-solid" href="#contact">ご予約・お問い合わせ</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec kangae" id="kangae" aria-labelledby="kangae-h">
+    <div class="wrap kangae-grid">
+      <p class="tate-accent" aria-hidden="true">出雲に息づく家相</p>
+      <div class="kangae-main">
+        <header class="sec-head">
+          <p class="eyebrow"><svg class="mark" aria-hidden="true"><use href="#hanabishi"/></svg>考え方</p>
+          <h2 class="sec-title" id="kangae-h"><span class="ib"><span class="ib">すべてが</span><span class="ib">理想どおりに</span><span class="ib">いかなくても、</span></span><span class="ib"><span class="ib">できる限り</span><span class="ib">良い方向へ。</span></span></h2>
+        </header>
+        <div class="prose">
+          <p>実際には、耐震性や安全性、建築費用、ご家族それぞれのご希望など、さまざまな条件が重なり、すべてを理想どおりに実現できるとは限りません。</p>
+          <p>そのような場合でも、ご相談者様お一人おひとりの状況に合わせ、出雲に息づく家相という考え方も提案しながら、できる限り良い方向へ進めるためのご提案をしております。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sumai" aria-labelledby="sumai-h">
+    <div class="wrap">
+      <div class="sumai-in">
+        <h2 class="eyebrow" id="sumai-h"><svg class="mark" aria-hidden="true"><use href="#hanabishi"/></svg>ご相談いただける住まい</h2>
+        <ul class="sumai-list">
+          <li>新築</li>
+          <li>建売住宅</li>
+          <li>中古住宅</li>
+          <li>リフォーム</li>
+          <li>現在お住まいのご自宅</li>
+        </ul>
+        <p>幅広くご相談いただけます。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec about" id="about" aria-labelledby="about-h">
+    <div class="wrap">
+      <div class="about-panel">
+        <svg class="mark" aria-hidden="true"><use href="#hanabishi"/></svg>
+        <h2 class="eyebrow" id="about-h">優月について</h2>
+        <p class="about-lead"><span class="ib">家相鑑定は、</span><span class="ib">高野山真言宗</span> <span class="ib">普賢院の住職で</span><span class="ib">大阿闍梨を務めた</span><span class="ib">僧侶を先祖に持つ</span><span class="ib"><em>優月</em>が、</span><span class="ib">一件一件丁寧に</span><span class="ib">鑑定いたします。</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact on-dark" id="contact" aria-labelledby="contact-h">
+    <svg class="seigaiha" aria-hidden="true" focusable="false"><rect width="100%" height="100%" fill="url(#seigaiha)"/></svg>
+    <div class="wrap contact-grid">
+      <div class="contact-copy">
+        <h2 class="eyebrow" id="contact-h"><svg class="mark" aria-hidden="true"><use href="#hanabishi"/></svg>ご予約・お問い合わせ</h2>
+        <p class="catch">出雲の智慧を、<span class="ib">あなたの住まいに</span></p>
+        <p class="contact-text">ご予約・お問い合わせは、Instagramのプロフィールのリンク、または公式LINEよりお気軽にご連絡ください。</p>
+      </div>
+      <div class="contact-actions">
+        <a class="btn btn-solid" href="https://www.instagram.com/p/DbsUfOlGM32/" target="_blank" rel="noopener"><span>Instagramの投稿を開く<span class="vh">（新しいタブで開きます）</span></span></a>
+        <span class="btn btn-pending">公式LINE<small>（リンク設定待ち）</small></span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer on-dark">
+  <div class="wrap footer-in">
+    <p class="footer-brand">優月の家相鑑定<span>出雲に息づく家相</span></p>
+    <p class="copy">© 2026 優月の家相鑑定</p>
+  </div>
+</footer>
+
+</body>
+</html>
