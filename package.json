@@ -1,0 +1,12 @@
+{
+  "name": "kaso-kantei-hp",
+  "private": true,
+  "description": "優月の家相鑑定 ホームページ",
+  "scripts": {
+    "build": "esbuild src/scene.js --bundle --format=esm --minify --target=es2020 --legal-comments=none --outfile=assets/js/scene.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "0.187.0"
+  }
+}
